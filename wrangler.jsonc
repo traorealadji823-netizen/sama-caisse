@@ -1,0 +1,8 @@
+{
+  "name": "sama-caisse",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-09",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "kv_namespaces": [{ "binding": "DB" }],
+  "vars": { "ADMIN_PHONE": "782816319", "PAY_NUMBER": "782816319", "PRICE_FCFA": "1000", "TRIAL_DAYS": "7" }
+}
