@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Installer Sama Caisse</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:18px/1.5 system-ui,sans-serif;background:#FFF9EC;color:#1B2A22;margin:0;padding:24px;text-align:center}
+.c{max-width:420px;margin:auto;background:#fff;border:3px solid #0E5B3A;border-radius:24px;padding:24px}
+img.l{width:84px;border-radius:20px}#qr svg{width:260px;max-width:100%;height:auto}h1{margin:8px 0;color:#0E5B3A}
+ol{text-align:left;padding-left:22px}b{color:#0E5B3A}@media print{button{display:none}}
+button{background:#0E5B3A;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:1rem;font-weight:700}</style></head>
+<body><div class="c"><img class="l" src="/icon-192.png" alt=""><h1>Sama Caisse</h1>
+<p><b>Ton cahier de caisse en wolof.</b><br>Scanne avec l’appareil photo de ton téléphone.</p>
+<div id="qr"></div>
+<ol><li>Scanne le code, l’appli s’ouvre.</li><li>Touche <b>Installer</b>.</li><li>L’icône arrive sur ton écran. Plus besoin de lien.</li></ol>
+<p>7 jours gratuits, puis 1 000 F par mois.</p><button onclick="print()">Imprimer cette carte</button></div>
+<script src="/qrcode.js"></script>
+<script>var q=qrcode(0,'M');q.addData(location.origin+'/?src=qr');q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});</script>
+</body></html>

@@ -1,0 +1,17 @@
+{
+  "name": "Sama Caisse",
+  "short_name": "Sama Caisse",
+  "description": "Ton cahier de caisse en wolof : dis ce que tu as vendu et acheté.",
+  "start_url": "/?src=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "fr",
+  "background_color": "#0E5B3A",
+  "theme_color": "#0E5B3A",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
