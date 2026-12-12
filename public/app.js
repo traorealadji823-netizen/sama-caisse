@@ -10,7 +10,10 @@ const PROD = mk({ ceeb: 'riz', riz: 'riz', diwlin: 'huile', huile: 'huile', sobl
   yapp: 'viande', viande: 'viande', pobar: 'poivre', poivre: 'poivre', djedje: 'poisson sec', jeje: 'poisson sec', yet: 'crustacés', sipach: 'crevettes', crevettes: 'crevettes',
   poivron: 'poivron', ail: 'ail', moutarde: 'moutarde', sukar: 'sucre', sucre: 'sucre', xorom: 'sel', sel: 'sel', tomaat: 'tomate', tomate: 'tomate', mburu: 'pain', pain: 'pain',
   meew: 'lait', lait: 'lait', gerte: 'arachide', arachide: 'arachide', mil: 'mil', saabu: 'savon', savon: 'savon', attaya: 'thé', the: 'thé', cafe: 'café' });
-const IGN = new Set(['naa', 'na', 'ma', 'tey', 'fcfa', 'franc', 'francs', 'cfa', 'f', 'et', 'de', 'du', 'des', 'la', 'le', 'les', 'un', 'une', 'moo', 'mo', 'ba', 'ni', 'bi', 'yi', 'ci', 'ko', 'dina', 'am']);
+const SELL = new Set(['jaina', 'jayna', 'jaynaa', 'diana', 'dyana', 'jena', 'jai', 'vendu', 'vendre', 'vend', 'vente', 'vendus']);
+const BUY = new Set(['jenda', 'jendna', 'achete', 'acheter', 'achat', 'achats', 'achetes']);
+const IGN = new Set(['a', 'pour', 'avec', 'je', 'j', 'ai', 'fait', 'naa', 'na', 'ma', 'tey', 'fcfa', 'franc', 'francs', 'cfa', 'f', 'et', 'de', 'du', 'des', 'la', 'le', 'les', 'un', 'une', 'moo', 'mo', 'ba', 'ni', 'bi', 'yi', 'ci', 'ko', 'dina', 'am']);
+const prodOf = w => w && (PROD[w] || (w.length > 3 && w.endsWith('s') ? PROD[w.slice(0, -1)] : undefined));
 const isNum = t => /^\d+$/.test(t);
 const BOKK = c('bokk'), ENDSEG = c('bon');
 
@@ -54,12 +57,12 @@ function parseSegment(t) {
     if (w === 'jay' || w === 'jend' || w === 'ak' || IGN.has(w)) continue;
     if (w === BOKK) { share = true; if (last) items.forEach(x => { if (!x.priced) { x.amount = last; x.priced = true; } }); continue; }
     const nextUnit = t[i + 1] in UNIT, qtyWord = isNum(w) || (w in NUM && !(t[i + 1] in MW));
-    if (qtyWord && (nextUnit || t[i + 1] in PROD)) {
+    if (qtyWord && (nextUnit || prodOf(t[i + 1]))) {
       const n = isNum(w) ? +w : NUM[w];
       if (!cur || cur.product || cur.priced || cur.qty) fresh();
       cur.qty = n + (nextUnit ? ' ' + UNIT[t[i + 1]] : ''); if (nextUnit) i++; continue;
     }
-    if (w in PROD) { if (!cur || cur.product) fresh(); cur.product = PROD[w]; continue; }
+    if (prodOf(w)) { if (!cur || cur.product) fresh(); cur.product = prodOf(w); continue; }
     const m = money(t, i);
     if (m) {
       let tgt = [...items].reverse().find(x => !x.priced) || fresh();
@@ -67,12 +70,15 @@ function parseSegment(t) {
       if (share) items.forEach(x => { if (!x.priced) { x.amount = m[0]; x.priced = true; } });
       i += m[1] - 1; cur = null; continue;
     }
-    if (cur && cur.qty && !cur.product) cur.product = w;   // produit inconnu dit après la quantité
+    if (/^[a-z]{2,}$/.test(w) && !(w in NUM) && !(w in MW) && !(w in UNIT)) {   // produit inconnu : on garde le mot dit
+      if (!cur || cur.priced) fresh();
+      cur.product = cur.product ? cur.product + ' ' + w : w;
+    }
   }
   return items.filter(x => x.product || x.amount);
 }
 function parse(text) {
-  const t = c(text).split(' ').filter(Boolean);
+  const t = c(text).split(' ').filter(Boolean).map(w => SELL.has(w) ? 'jay' : BUY.has(w) ? 'jend' : (w.endsWith('s') && w.slice(0, -1) in UNIT) ? w.slice(0, -1) : w);
   const segs = [[]]; t.forEach(w => w === ENDSEG ? segs.push([]) : segs[segs.length - 1].push(w));
   return segs.flatMap(s => parseSegment(s));
 }
