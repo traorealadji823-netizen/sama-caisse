@@ -103,6 +103,7 @@ const daysLeft = () => Math.ceil(((S.user?.expires || 0) - Date.now()) / 8640000
 const active = () => (S.user?.expires || 0) > Date.now();
 
 /* ===== Compte ===== */
+const deviceId = () => { let d = localStorage.getItem('device'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2)); localStorage.setItem('device', d); } return d; };
 let mode = 'login';
 function setMode(m) {
   mode = m; $('name-row').hidden = m === 'login';
@@ -113,8 +114,8 @@ $('auth-switch').onclick = () => setMode(mode === 'login' ? 'register' : 'login'
 $('auth-go').onclick = async () => {
   $('auth-go').disabled = true; $('auth-err').textContent = '';
   try {
-    const j = await api(mode, { phone: $('phone').value, pin: $('pin').value, name: $('uname').value, email: $('email').value });
-    S = { token: j.token, user: j.user }; store.set('token', j.token); store.set('user', j.user); enter();
+    const j = await api(mode, { phone: $('phone').value, pin: $('pin').value, name: $('uname').value, email: $('email').value, device: deviceId() });
+    S = { token: j.token, user: j.user }; store.set('token', j.token); store.set('user', j.user); if (j.note) toast(j.note); enter();
   } catch (e) { $('auth-err').textContent = e.message; }
   $('auth-go').disabled = false;
 };
@@ -245,8 +246,8 @@ async function loadUsers() {
     const { users } = await api('admin/users');
     $('users').innerHTML = users.map(u => {
       const d = Math.ceil((u.expires - Date.now()) / 86400000);
-      return `<li><div><b>${u.name}</b> ${u.role !== 'user' ? `<em>${u.role === 'admin' ? 'admin' : 'co-admin'}</em>` : ''}<br><small>${u.phone}${u.email ? ' · ' + u.email : ''} · ${d > 0 ? d + ' j restants' : 'expiré'}</small></div>
-      <div class="act"><button data-act="30" data-p="${u.phone}">+1 mois</button><button data-act="7" data-p="${u.phone}">+7 j test</button>
+      return `<li><div><b>${u.name}</b> ${u.role !== 'user' ? `<em>${u.role === 'admin' ? 'admin' : 'co-admin'}</em>` : ''}<br><small>${u.phone}${u.email ? ' · ' + u.email : ''} · ${d > 0 ? d + ' j restants' : 'expiré'} · payé ${u.paid} fois</small></div>
+      <div class="act"><button data-act="30" data-p="${u.phone}">+1 mois payé</button>
       ${S.user.role === 'admin' && u.role !== 'admin' ? `<button data-co="${u.role === 'coadmin' ? 0 : 1}" data-p="${u.phone}">${u.role === 'coadmin' ? 'Retirer co-admin' : 'Co-admin'}</button>` : ''}</div></li>`;
     }).join('') || '<li class="empty">Aucun utilisateur.</li>';
     $('users').querySelectorAll('[data-act]').forEach(b => b.onclick = async () => { await api('admin/activate', { phone: b.dataset.p, days: +b.dataset.act }); toast('Activé ✔'); loadUsers(); });
